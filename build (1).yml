@@ -1,0 +1,39 @@
+name: Build RagePlugin
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Проверка, что RagePlugin.java не обрезан
+        run: |
+          f=src/main/java/dev/rage/RagePlugin.java
+          lines=$(wc -l < "$f")
+          echo "Строк в $f: $lines"
+          if [ "$lines" -lt 1300 ] || ! tail -n 1 "$f" | grep -q '^}'; then
+            echo "::error::Файл RagePlugin.java обрезан (ожидается ~1389 строк). Загрузите его заново целиком."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Сборка
+        run: |
+          for i in 1 2 3 4; do
+            if mvn -B package; then exit 0; fi
+            echo "Попытка $i не удалась, жду 30 секунд..."
+            sleep 30
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RagePlugin
+          path: target/RagePlugin.jar
