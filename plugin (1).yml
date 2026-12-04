@@ -1,0 +1,14 @@
+name: RagePlugin
+version: 1.0.0
+main: dev.rage.RagePlugin
+api-version: '1.21'
+description: Rage-меню со 100 читами (только для OP)
+commands:
+  rage:
+    description: Открыть Rage-меню
+    usage: /rage
+    permission: rage.use
+permissions:
+  rage.use:
+    description: Доступ к /rage (дополнительно требуется OP)
+    default: op
